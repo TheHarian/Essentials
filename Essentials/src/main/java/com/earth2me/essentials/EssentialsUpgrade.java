@@ -3,8 +3,6 @@ package com.earth2me.essentials;
 import com.earth2me.essentials.config.ConfigurateUtil;
 import com.earth2me.essentials.config.EssentialsConfiguration;
 import com.earth2me.essentials.config.EssentialsUserConfiguration;
-import com.earth2me.essentials.config.entities.LazyLocation;
-import com.earth2me.essentials.craftbukkit.BanLookup;
 import com.earth2me.essentials.userstorage.ModernUUIDCache;
 import com.earth2me.essentials.utils.StringUtil;
 import com.google.common.base.Charsets;
@@ -13,8 +11,6 @@ import com.google.gson.reflect.TypeToken;
 import net.ess3.api.IEssentials;
 import net.essentialsx.api.v2.services.mail.MailMessage;
 import nu.studer.java.util.OrderedProperties;
-import org.bukkit.BanList;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -35,7 +31,6 @@ import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -154,41 +149,6 @@ public class EssentialsUpgrade {
         ess.getLogger().info("Converted " + countFiles + "/" + countFiles + ".  Conversion complete.");
         ess.getLogger().info("Converted via cache: " + countEssCache + " :: Converted via lookup: " + countBukkit + " :: Failed to convert: " + countFails);
         ess.getLogger().info("To rerun the conversion type /essentials uuidconvert");
-    }
-
-    private void updateRandomTeleport() {
-        if (doneFile.getBoolean("updateRandomTeleport", false)) {
-            return;
-        }
-
-        final EssentialsConfiguration config = ess.getRandomTeleport().getConfig();
-
-        if (config.getRootNode() != null) {
-            final LazyLocation center = config.getLocation("center");
-            final Location centerLoc = center != null ? center.location() : null;
-            if (center != null && centerLoc != null) {
-                final double minRange = config.getDouble("min-range", Double.MIN_VALUE);
-                final double maxRange = config.getDouble("max-range", Double.MIN_VALUE);
-                for (final World world : ess.getServer().getWorlds()) {
-                    final String propPrefix = "locations." + world.getName() + ".";
-                    config.setProperty(propPrefix + "center", centerLoc);
-
-                    if (minRange != Double.MIN_VALUE) {
-                        config.setProperty(propPrefix + "min-range", minRange);
-                    }
-                    if (maxRange != Double.MIN_VALUE) {
-                        config.setProperty(propPrefix + "max-range", maxRange);
-                    }
-                }
-            }
-            config.removeProperty("center");
-
-            config.blockingSave();
-        }
-
-        doneFile.setProperty("updateRandomTeleport", true);
-        doneFile.save();
-        ess.getLogger().info("Done converting random teleport config.");
     }
 
     private void convertMailList() {
@@ -470,38 +430,6 @@ public class EssentialsUpgrade {
         doneFile.setProperty("updateUsersIgnoreListUUID", true);
         doneFile.save();
         ess.getLogger().info("Done converting ignore list.");
-    }
-
-    public void convertKits() {
-        if (Essentials.TESTING) {
-            return;
-        }
-
-        final Kits kits = ess.getKits();
-        final EssentialsConfiguration config = kits.getRootConfig();
-        if (doneFile.getBoolean("kitsyml", false)) {
-            return;
-        }
-
-        ess.getLogger().info("Attempting to convert old kits in config.yml to new kits.yml");
-
-        final CommentedConfigurationNode section = ess.getSettings().getKitSection();
-        if (section == null) {
-            ess.getLogger().info("No kits found to migrate.");
-            return;
-        }
-
-        final Map<String, Object> legacyKits = ConfigurateUtil.getRawMap(section);
-
-        for (final Map.Entry<String, Object> entry : legacyKits.entrySet()) {
-            ess.getLogger().info("Converting " + entry.getKey());
-            config.setRaw("kits." + entry.getKey(), entry.getValue());
-        }
-
-        config.save();
-        doneFile.setProperty("kitsyml", true);
-        doneFile.save();
-        ess.getLogger().info("Done converting kits.");
     }
 
     private void moveMotdRulesToFile(final String name) {
@@ -885,76 +813,6 @@ public class EssentialsUpgrade {
         doneFile.save();
     }
 
-    private void banFormatChange() {
-        if (doneFile.getBoolean("banFormatChange", false)) {
-            return;
-        }
-
-        ess.getLogger().info("Starting Essentials ban format conversion");
-
-        final File userdir = new File(ess.getDataFolder(), "userdata");
-        if (!userdir.exists()) {
-            return;
-        }
-
-        int countFiles = 0;
-
-        ess.getLogger().info("Found " + userdir.list().length + " files to convert...");
-
-        for (final String string : userdir.list()) {
-            if (!string.endsWith(".yml") || string.length() < 5) {
-                continue;
-            }
-
-            final int showProgress = countFiles % 250;
-
-            if (showProgress == 0) {
-                ess.getLogger().info("Converted " + countFiles + "/" + userdir.list().length);
-            }
-
-            countFiles++;
-            final File pFile = new File(userdir, string);
-            final EssentialsConfiguration conf = new EssentialsConfiguration(pFile);
-            conf.load();
-
-            final String banReason;
-            long banTimeout;
-
-            if (conf.hasProperty("ban.reason")) {
-                banReason = conf.getString("ban.reason", null);
-            } else {
-                banReason = null;
-            }
-
-            final String playerName = conf.getString("lastAccountName", null);
-            if (playerName != null && playerName.length() > 1 && banReason != null && banReason.length() > 1) {
-                try {
-                    if (conf.hasProperty("ban.timeout")) {
-                        banTimeout = Long.parseLong(conf.getString("ban.timeout", null));
-                    } else {
-                        banTimeout = 0L;
-                    }
-                } catch (final NumberFormatException n) {
-                    banTimeout = 0L;
-                }
-
-                if (BanLookup.isBanned(ess, playerName)) {
-                    updateBan(playerName, banReason, banTimeout);
-                }
-            }
-            conf.removeProperty("ban");
-            conf.save();
-        }
-
-        doneFile.setProperty("banFormatChange", true);
-        doneFile.save();
-        ess.getLogger().info("Ban format update complete.");
-    }
-
-    private void updateBan(final String playerName, final String banReason, final Long banTimeout) {
-        Bukkit.getBanList(BanList.Type.NAME).addBan(playerName, banReason, banTimeout == 0 ? null : new Date(banTimeout), Console.NAME);
-    }
-
     private void generateUidCache() {
         if (doneFile.getBoolean("newUidCacheBuilt", false)) {
             return;
@@ -1112,12 +970,10 @@ public class EssentialsUpgrade {
         updateSpawnsToNewSpawnsConfig();
         updateJailsToNewJailsConfig();
         uuidFileChange();
-        banFormatChange();
         warnMetrics();
         convertIgnoreList();
         convertStupidCamelCaseUserdataKeys();
         convertMailList();
         purgeBrokenNpcAccounts();
-        updateRandomTeleport();
     }
 }

@@ -34,7 +34,6 @@ import com.earth2me.essentials.items.AbstractItemDb;
 import com.earth2me.essentials.items.CustomItemResolver;
 import com.earth2me.essentials.items.FlatItemDb;
 import com.earth2me.essentials.items.LegacyItemDb;
-import com.earth2me.essentials.metrics.MetricsWrapper;
 import com.earth2me.essentials.perm.PermissionsDefaults;
 import com.earth2me.essentials.perm.PermissionsHandler;
 import com.earth2me.essentials.signs.SignBlockListener;
@@ -177,11 +176,8 @@ public class Essentials extends JavaPlugin implements net.ess3.api.IEssentials {
     private transient ExecuteTimer execTimer;
     private transient MailService mail;
     private transient I18n i18n;
-    private transient MetricsWrapper metrics;
     private transient EssentialsTimer timer;
     private transient ProviderListener recipeBookEventProvider;
-    private transient Kits kits;
-    private transient RandomTeleport randomTeleport;
     private transient UpdateChecker updateChecker;
     private transient AdventureFacet adventureFacet;
 
@@ -285,15 +281,6 @@ public class Essentials extends JavaPlugin implements net.ess3.api.IEssentials {
 
             balanceTop = new BalanceTopImpl(this);
             execTimer.mark("Init(BalanceTop)");
-
-            kits = new Kits(this);
-            confList.add(kits);
-            upgrade.convertKits();
-            execTimer.mark("Kits");
-
-            randomTeleport = new RandomTeleport(this);
-            confList.add(randomTeleport);
-            execTimer.mark("Init(RandomTeleport)");
 
             upgrade.afterSettings();
             execTimer.mark("Upgrade3");
@@ -442,13 +429,14 @@ public class Essentials extends JavaPlugin implements net.ess3.api.IEssentials {
             if (!TESTING) {
                 updateChecker = new UpdateChecker(this);
                 runTaskAsynchronously(() -> {
-                    getLogger().log(Level.INFO, getAdventureFacet().miniToLegacy(tlLiteral("versionFetching")));
-                    for (final ComponentHolder component : updateChecker.getVersionMessages(false, true, new CommandSource(this, Bukkit.getConsoleSender()))) {
-                        getLogger().log(getSettings().isUpdateCheckEnabled() ? Level.WARNING : Level.INFO, getAdventureFacet().adventureToLegacy(component));
+                    final ComponentHolder[] components = updateChecker.getVersionMessages(false, true, new CommandSource(this, Bukkit.getConsoleSender()));
+                    if (components != null) {
+                        getLogger().log(Level.INFO, getAdventureFacet().miniToLegacy(tlLiteral("versionFetching")));
+                        for (final ComponentHolder component : components) {
+                            getLogger().log(getSettings().isUpdateCheckEnabled() ? Level.WARNING : Level.INFO, getAdventureFacet().adventureToLegacy(component));
+                        }
                     }
                 });
-
-                metrics = new MetricsWrapper(this, 858, true);
             }
 
             execTimer.mark("Init(External)");
@@ -720,7 +708,6 @@ public class Essentials extends JavaPlugin implements net.ess3.api.IEssentials {
 
     @Override
     public boolean onCommand(final CommandSender sender, final Command command, final String commandLabel, final String[] args) {
-        metrics.markCommand(command.getName(), true);
         return onCommandEssentials(sender, command, commandLabel, args, Essentials.class.getClassLoader(), "com.earth2me.essentials.commands.Command", "essentials.", null);
     }
 
@@ -928,16 +915,6 @@ public class Essentials extends JavaPlugin implements net.ess3.api.IEssentials {
     @Override
     public Backup getBackup() {
         return backup;
-    }
-
-    @Override
-    public Kits getKits() {
-        return kits;
-    }
-
-    @Override
-    public RandomTeleport getRandomTeleport() {
-        return randomTeleport;
     }
 
     @Override

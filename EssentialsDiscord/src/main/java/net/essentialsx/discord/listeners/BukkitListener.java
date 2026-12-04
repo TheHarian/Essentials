@@ -1,13 +1,10 @@
 package net.essentialsx.discord.listeners;
 
-import com.earth2me.essentials.Console;
-import com.earth2me.essentials.utils.DateUtil;
 import com.earth2me.essentials.utils.FormatUtil;
 import com.earth2me.essentials.utils.VersionUtil;
 import net.ess3.api.events.PrivateMessageSentEvent;
 import net.ess3.api.IUser;
 import net.ess3.api.events.AfkStatusChangeEvent;
-import net.ess3.api.events.MuteStatusChangeEvent;
 import net.ess3.api.events.VanishStatusChangeEvent;
 import net.ess3.provider.AbstractAchievementEvent;
 import net.essentialsx.api.v2.events.AsyncUserDataLoadEvent;
@@ -63,37 +60,6 @@ public class BukkitListener implements Listener {
                         MessageUtil.sanitizeDiscordMarkdown(event.getRecipient().getDisplayName()),
                         MessageUtil.sanitizeDiscordMarkdown(event.getMessage())),
                         event.getSender() instanceof IUser ? ((IUser) event.getSender()).getBase() : null);
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onMute(MuteStatusChangeEvent event) {
-        if (!event.getValue()) {
-            sendDiscordMessage(MessageType.DefaultTypes.MUTE,
-                    MessageUtil.formatMessage(jda.getSettings().getUnmuteFormat(),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getName()),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getDisplayName())));
-        } else if (event.getTimestamp().isPresent()) {
-            final boolean console = event.getController() == null;
-            final MessageFormat msg = event.getReason() == null ? jda.getSettings().getTempMuteFormat() : jda.getSettings().getTempMuteReasonFormat();
-            sendDiscordMessage(MessageType.DefaultTypes.MUTE,
-                    MessageUtil.formatMessage(msg,
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getName()),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getDisplayName()),
-                            MessageUtil.sanitizeDiscordMarkdown(console ? Console.NAME : event.getController().getName()),
-                            MessageUtil.sanitizeDiscordMarkdown(console ? Console.displayName() : event.getController().getDisplayName()),
-                            DateUtil.formatDateDiff(event.getTimestamp().get()),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getReason())));
-        } else {
-            final boolean console = event.getController() == null;
-            final MessageFormat msg = event.getReason() == null ? jda.getSettings().getPermMuteFormat() : jda.getSettings().getPermMuteReasonFormat();
-            sendDiscordMessage(MessageType.DefaultTypes.MUTE,
-                    MessageUtil.formatMessage(msg,
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getName()),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getAffected().getDisplayName()),
-                            MessageUtil.sanitizeDiscordMarkdown(console ? Console.NAME : event.getController().getName()),
-                            MessageUtil.sanitizeDiscordMarkdown(console ? Console.displayName() : event.getController().getDisplayName()),
-                            MessageUtil.sanitizeDiscordMarkdown(event.getReason())));
-        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

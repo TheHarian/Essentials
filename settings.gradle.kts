@@ -12,9 +12,6 @@ dependencyResolutionManagement {
                 includeGroup("net.essentialsx.deps")
             }
         }
-        maven("https://repo.codemc.org/repository/maven-public") {
-            content { includeGroup("org.bstats") }
-        }
         maven("https://repo.helpch.at/releases/") {
             content { includeGroup("me.clip") }
         }

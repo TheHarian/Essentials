@@ -16,7 +16,6 @@ import com.earth2me.essentials.utils.LocationUtil;
 import com.earth2me.essentials.utils.MaterialUtil;
 import com.earth2me.essentials.utils.VersionUtil;
 import io.papermc.lib.PaperLib;
-import io.papermc.paper.ban.BanListType;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import io.papermc.paper.event.player.PlayerServerFullCheckEvent;
 import net.ess3.api.IEssentials;
@@ -30,8 +29,6 @@ import net.ess3.provider.providers.BukkitCommandSendListenerProvider;
 import net.ess3.provider.providers.PaperCommandSendListenerProvider;
 import net.essentialsx.PaperAdventureSmuggler;
 import net.essentialsx.api.v2.events.AsyncUserDataLoadEvent;
-import org.bukkit.BanEntry;
-import org.bukkit.BanList;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -501,11 +498,14 @@ public class EssentialsPlayerListener implements Listener {
         }
 
         if (user.isAuthorized("essentials.updatecheck")) {
-            ess.runTaskAsynchronously(() -> {
-                for (final ComponentHolder component : ess.getUpdateChecker().getVersionMessages(false, false, user.getSource())) {
-                    user.sendComponent(component);
-                }
-            });
+            final ComponentHolder[] components = ess.getUpdateChecker().getVersionMessages(false, false, user.getSource());
+            if (components != null) {
+                ess.runTaskAsynchronously(() -> {
+                    for (final ComponentHolder component : components) {
+                        user.sendComponent(component);
+                    }
+                });
+            }
         }
 
         final boolean restoreFly = user.isFlyModeEnabled() && user.isAuthorized("essentials.fly");
@@ -633,32 +633,6 @@ public class EssentialsPlayerListener implements Listener {
     }
 
     private final class LoginListenerPre1_21 implements Listener {
-        @EventHandler(priority = EventPriority.LOW)
-        public void onPlayerLoginBanned(final PlayerLoginEvent event) {
-            if (event.getResult() == PlayerLoginEvent.Result.KICK_BANNED) {
-                BanEntry banEntry = ess.getServer().getBanList(BanList.Type.NAME).getBanEntry(event.getPlayer().getName());
-                if (banEntry != null) {
-                    final Date banExpiry = banEntry.getExpiration();
-                    if (banExpiry != null) {
-                        final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanJoin", expiry, banEntry.getReason())));
-                    } else {
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banJoin", banEntry.getReason())));
-                    }
-                } else {
-                    banEntry = ess.getServer().getBanList(BanList.Type.IP).getBanEntry(event.getAddress().getHostAddress());
-                    if (banEntry != null) {
-                        final Date banExpiry = banEntry.getExpiration();
-                        if (banExpiry != null) {
-                            final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanIpJoin", expiry, banEntry.getReason())));
-                        } else {
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banIpJoin", banEntry.getReason())));
-                        }
-                    }
-                }
-            }
-        }
 
         @EventHandler(priority = EventPriority.HIGH)
         public void onPlayerLogin(final PlayerLoginEvent event) {
@@ -691,29 +665,7 @@ public class EssentialsPlayerListener implements Listener {
 
         @EventHandler(priority = EventPriority.LOW)
         public void onPlayerKickBanned(final AsyncPlayerPreLoginEvent event) {
-            if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_BANNED) {
-                BanEntry<?> banEntry = ess.getServer().getBanList(BanListType.PROFILE).getBanEntry(event.getPlayerProfile());
-                if (banEntry != null) {
-                    final Date banExpiry = banEntry.getExpiration();
-                    if (banExpiry != null) {
-                        final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanJoin", expiry, banEntry.getReason())));
-                    } else {
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banJoin", banEntry.getReason())));
-                    }
-                } else {
-                    banEntry = ess.getServer().getBanList(BanListType.IP).getBanEntry(event.getAddress());
-                    if (banEntry != null) {
-                        final Date banExpiry = banEntry.getExpiration();
-                        if (banExpiry != null) {
-                            final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanIpJoin", expiry, banEntry.getReason())));
-                        } else {
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banIpJoin", banEntry.getReason())));
-                        }
-                    }
-                }
-            } else if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST) {
+            if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST) {
                 if (ess.getPermissionsHandler().isOfflinePermissionSet(event.getUniqueId(), "essentials.whitelist.bypass")) {
                     event.allow();
                     return;

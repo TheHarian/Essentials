@@ -2,7 +2,6 @@ package net.essentialsx.discordlink;
 
 import com.earth2me.essentials.EssentialsLogger;
 import com.earth2me.essentials.IEssentials;
-import com.earth2me.essentials.metrics.MetricsWrapper;
 import com.google.common.collect.ImmutableSet;
 import net.essentialsx.api.v2.services.discord.DiscordService;
 import net.essentialsx.api.v2.services.discord.InteractionException;
@@ -27,7 +26,6 @@ import static com.earth2me.essentials.I18n.tlLiteral;
 
 public class EssentialsDiscordLink extends JavaPlugin {
     private transient IEssentials ess;
-    private transient MetricsWrapper metrics = null;
 
     private DiscordService api;
     private DiscordLinkSettings settings;
@@ -79,10 +77,6 @@ public class EssentialsDiscordLink extends JavaPlugin {
 
         ess.getPermissionsHandler().registerContext("essentials:linked", user ->
                 Collections.singleton(String.valueOf(linkManager.isLinked(user.getUUID()))), () -> ImmutableSet.of("true", "false"));
-
-        if (metrics == null) {
-            metrics = new MetricsWrapper(this, 11462, false);
-        }
     }
 
     @Override

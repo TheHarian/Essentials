@@ -1,22 +1,20 @@
 package com.earth2me.essentials.spawn;
 
-import com.earth2me.essentials.Kit;
 import com.earth2me.essentials.OfflinePlayerStub;
 import com.earth2me.essentials.User;
 import com.earth2me.essentials.textreader.IText;
 import com.earth2me.essentials.textreader.KeywordReplacer;
 import com.earth2me.essentials.utils.VersionUtil;
 import net.ess3.api.IEssentials;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -67,9 +65,6 @@ class EssentialsSpawnPlayerListener implements Listener {
                 return;
             }
         }
-        if (tryRandomTeleport(user, ess.getSettings().getRandomRespawnLocation())) {
-            return;
-        }
         final Location spawn = spawns.getSpawn(user.getGroup());
         if (spawn != null) {
             event.setRespawnLocation(spawn);
@@ -103,15 +98,75 @@ class EssentialsSpawnPlayerListener implements Listener {
                 }
             }
 
+            if (ess.getSettings().isSetGamemodeOnJoin()) {
+                switch (ess.getSettings().gamemodeOnJoin()) {
+                    case 0:
+                        player.setGameMode(GameMode.SURVIVAL);
+                        break;
+                    case 1:
+                        player.setGameMode(GameMode.CREATIVE);
+                        break;
+                    case 2:
+                        player.setGameMode(GameMode.ADVENTURE);
+                        break;
+                    case 3:
+                        player.setGameMode(GameMode.SPECTATOR);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            if (ess.getSettings().isSetFlyOnJoin()) {
+                player.setAllowFlight(ess.getSettings().flyOnJoin());
+            }
+
+            if (ess.getSettings().isSetMaxFoodLevelOnJoin()) {
+                player.setFoodLevel(20);
+            }
+
+            if (ess.getSettings().isSetMaxHealthOnJoin()) {
+                player.setHealth(20);
+            }
+
             return;
         }
 
         final User user = ess.getUser(player);
 
-        final boolean spawnRandomly = tryRandomTeleport(user, ess.getSettings().getRandomSpawnLocation());
-
-        if (!spawnRandomly && !"none".equalsIgnoreCase(ess.getSettings().getNewbieSpawn())) {
+        if (!"none".equalsIgnoreCase(ess.getSettings().getNewbieSpawn())) {
             ess.scheduleSyncDelayedTask(new NewPlayerTeleport(user), 1L);
+        }
+
+        if (ess.getSettings().isSetGamemodeOnJoin()) {
+            switch (ess.getSettings().gamemodeOnJoin()) {
+                case 0:
+                    player.setGameMode(GameMode.SURVIVAL);
+                    break;
+                case 1:
+                    player.setGameMode(GameMode.CREATIVE);
+                    break;
+                case 2:
+                    player.setGameMode(GameMode.ADVENTURE);
+                    break;
+                case 3:
+                    player.setGameMode(GameMode.SPECTATOR);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (ess.getSettings().isSetFlyOnJoin()) {
+            player.setAllowFlight(ess.getSettings().flyOnJoin());
+        }
+
+        if (ess.getSettings().isSetMaxFoodLevelOnJoin()) {
+            player.setFoodLevel(20);
+        }
+
+        if (ess.getSettings().isSetMaxHealthOnJoin()) {
+            player.setHealth(20);
         }
 
         ess.scheduleSyncDelayedTask(() -> {
@@ -125,16 +180,6 @@ class EssentialsSpawnPlayerListener implements Listener {
 
                 for (final String line : output.getLines()) {
                     ess.broadcastMessage(user, line);
-                }
-            }
-
-            final String kitName = ess.getSettings().getNewPlayerKit();
-            if (!kitName.isEmpty()) {
-                try {
-                    final Kit kit = new Kit(kitName.toLowerCase(Locale.ENGLISH), ess);
-                    kit.expandItems(user);
-                } catch (final Exception ex) {
-                    logger.log(Level.WARNING, ex.getMessage());
                 }
             }
 
@@ -165,16 +210,5 @@ class EssentialsSpawnPlayerListener implements Listener {
                 user.getAsyncTeleport().now(spawn, false, TeleportCause.PLUGIN, future);
             }
         }
-    }
-
-    private boolean tryRandomTeleport(final User user, final String name) {
-        if (!ess.getRandomTeleport().hasLocation(name)) {
-            return false;
-        }
-        ess.getRandomTeleport().getRandomLocation(name).thenAccept(location -> {
-            final CompletableFuture<Boolean> future = new CompletableFuture<>();
-            user.getAsyncTeleport().now(location, false, PlayerTeleportEvent.TeleportCause.PLUGIN, future);
-        });
-        return true;
     }
 }
