@@ -146,8 +146,15 @@ public class VersionCommand extends EssentialsTreeNode {
 
         sender.sendTl("versionFetching");
         ess.runTaskAsynchronously(() -> {
-            for (final ComponentHolder component : ess.getUpdateChecker().getVersionMessages(true, true, sender)) {
-                sender.sendComponent(component);
+            final ComponentHolder[] components = ess.getUpdateChecker().getVersionMessages(true, true, sender);
+            if (components != null) {
+                for (final ComponentHolder component : components) {
+                    sender.sendComponent(component);
+                }
+            } else {
+                for (final ComponentHolder component : new ComponentHolder[] {sender.tlComponent("versionCheckDisabled")}) {
+                    sender.sendComponent(component);
+                }
             }
         });
     }

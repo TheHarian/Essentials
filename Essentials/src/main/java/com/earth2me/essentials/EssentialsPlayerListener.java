@@ -16,7 +16,6 @@ import com.earth2me.essentials.utils.LocationUtil;
 import com.earth2me.essentials.utils.MaterialUtil;
 import com.earth2me.essentials.utils.VersionUtil;
 import io.papermc.lib.PaperLib;
-import io.papermc.paper.ban.BanListType;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import io.papermc.paper.event.player.PlayerServerFullCheckEvent;
 import net.ess3.api.IEssentials;
@@ -30,8 +29,6 @@ import net.ess3.provider.providers.BukkitCommandSendListenerProvider;
 import net.ess3.provider.providers.PaperCommandSendListenerProvider;
 import net.essentialsx.PaperAdventureSmuggler;
 import net.essentialsx.api.v2.events.AsyncUserDataLoadEvent;
-import org.bukkit.BanEntry;
-import org.bukkit.BanList;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -192,11 +189,6 @@ public class EssentialsPlayerListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerChat(final AsyncPlayerChatEvent event) {
         final User user = ess.getUser(event.getPlayer());
-        if (user.isMuted()) {
-            event.setCancelled(true);
-            user.notifyMuted();
-            ess.getLogger().info(ess.getAdventureFacet().miniToLegacy(tlLiteral("mutedUserSpeaks", user.getName(), event.getMessage())));
-        }
         try {
             final Iterator<Player> it = event.getRecipients().iterator();
             while (it.hasNext()) {
@@ -378,7 +370,6 @@ public class EssentialsPlayerListener implements Listener {
                 user.setNPC(false);
             }
 
-            user.checkMuteTimeout(currentTime);
             user.updateActivity(false, AfkStatusChangeEvent.Cause.JOIN);
             user.stopTransaction();
 
@@ -498,11 +489,14 @@ public class EssentialsPlayerListener implements Listener {
         }
 
         if (user.isAuthorized("essentials.updatecheck")) {
-            ess.runTaskAsynchronously(() -> {
-                for (final ComponentHolder component : ess.getUpdateChecker().getVersionMessages(false, false, user.getSource())) {
-                    user.sendComponent(component);
-                }
-            });
+            final ComponentHolder[] components = ess.getUpdateChecker().getVersionMessages(false, false, user.getSource());
+            if (components != null) {
+                ess.runTaskAsynchronously(() -> {
+                    for (final ComponentHolder component : components) {
+                        user.sendComponent(component);
+                    }
+                });
+            }
         }
 
         final boolean restoreFly = user.isFlyModeEnabled() && user.isAuthorized("essentials.fly");
@@ -593,7 +587,6 @@ public class EssentialsPlayerListener implements Listener {
         }
 
         final long currentTime = System.currentTimeMillis();
-        dUser.checkMuteTimeout(currentTime);
         dUser.updateActivity(false, AfkStatusChangeEvent.Cause.JOIN);
         dUser.stopTransaction();
 
@@ -630,32 +623,6 @@ public class EssentialsPlayerListener implements Listener {
     }
 
     private final class LoginListenerPre1_21 implements Listener {
-        @EventHandler(priority = EventPriority.LOW)
-        public void onPlayerLoginBanned(final PlayerLoginEvent event) {
-            if (event.getResult() == PlayerLoginEvent.Result.KICK_BANNED) {
-                BanEntry banEntry = ess.getServer().getBanList(BanList.Type.NAME).getBanEntry(event.getPlayer().getName());
-                if (banEntry != null) {
-                    final Date banExpiry = banEntry.getExpiration();
-                    if (banExpiry != null) {
-                        final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanJoin", expiry, banEntry.getReason())));
-                    } else {
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banJoin", banEntry.getReason())));
-                    }
-                } else {
-                    banEntry = ess.getServer().getBanList(BanList.Type.IP).getBanEntry(event.getAddress().getHostAddress());
-                    if (banEntry != null) {
-                        final Date banExpiry = banEntry.getExpiration();
-                        if (banExpiry != null) {
-                            final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanIpJoin", expiry, banEntry.getReason())));
-                        } else {
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banIpJoin", banEntry.getReason())));
-                        }
-                    }
-                }
-            }
-        }
 
         @EventHandler(priority = EventPriority.HIGH)
         public void onPlayerLogin(final PlayerLoginEvent event) {
@@ -688,29 +655,7 @@ public class EssentialsPlayerListener implements Listener {
 
         @EventHandler(priority = EventPriority.LOW)
         public void onPlayerKickBanned(final AsyncPlayerPreLoginEvent event) {
-            if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_BANNED) {
-                BanEntry<?> banEntry = ess.getServer().getBanList(BanListType.PROFILE).getBanEntry(event.getPlayerProfile());
-                if (banEntry != null) {
-                    final Date banExpiry = banEntry.getExpiration();
-                    if (banExpiry != null) {
-                        final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanJoin", expiry, banEntry.getReason())));
-                    } else {
-                        event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banJoin", banEntry.getReason())));
-                    }
-                } else {
-                    banEntry = ess.getServer().getBanList(BanListType.IP).getBanEntry(event.getAddress());
-                    if (banEntry != null) {
-                        final Date banExpiry = banEntry.getExpiration();
-                        if (banExpiry != null) {
-                            final String expiry = DateUtil.formatDateDiff(banExpiry.getTime());
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("tempbanIpJoin", expiry, banEntry.getReason())));
-                        } else {
-                            event.setKickMessage(ess.getAdventureFacet().miniToLegacy(tlLiteral("banIpJoin", banEntry.getReason())));
-                        }
-                    }
-                }
-            } else if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST) {
+            if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.KICK_WHITELIST) {
                 if (ess.getPermissionsHandler().isOfflinePermissionSet(event.getUniqueId(), "essentials.whitelist.bypass")) {
                     event.allow();
                     return;
@@ -807,12 +752,9 @@ public class EssentialsPlayerListener implements Listener {
                     final String playerName = ess.getSettings().isSocialSpyDisplayNames() ? player.getDisplayName() : player.getName();
                     for (final User spyer : ess.getOnlineUsers()) {
                         if (spyer.isSocialSpyEnabled() && !player.equals(spyer.getBase())) {
-                            final ComponentHolder base = (user.isMuted() && ess.getSettings().getSocialSpyListenMutedPlayers())
-                                    ? spyer.tlComponent("socialSpyMutedPrefix")
-                                    : spyer.tlComponent("socialSpyPrefix");
                             final ComponentHolder formatted = ess.getAdventureFacet().deserializeMiniMessage(spyer.playerTl("socialSpyCmdFormat", playerName, event.getMessage()));
 
-                            spyer.sendComponent(ess.getAdventureFacet().append(base, formatted));
+                            spyer.sendComponent(ess.getAdventureFacet().append(spyer.tlComponent("socialSpyPrefix"), formatted));
                         }
                     }
                 }
@@ -820,12 +762,6 @@ public class EssentialsPlayerListener implements Listener {
         }
 
         final User user = ess.getUser(player);
-        if (user.isMuted() && (ess.getSettings().getMuteCommands().contains(cmd) || ess.getSettings().getMuteCommands().contains("*"))) {
-            event.setCancelled(true);
-            user.notifyMuted();
-            ess.getLogger().info(ess.getAdventureFacet().miniToLegacy(tlLiteral("mutedUserSpeaks", player.getName(), event.getMessage())));
-            return;
-        }
 
         boolean broadcast = true; // whether to broadcast the updated activity
         boolean update = true; // Only modified when the command is afk

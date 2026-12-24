@@ -3,7 +3,6 @@ package net.essentialsx.discord;
 import com.earth2me.essentials.EssentialsLogger;
 import com.earth2me.essentials.IEssentials;
 import com.earth2me.essentials.IEssentialsModule;
-import com.earth2me.essentials.metrics.MetricsWrapper;
 import net.essentialsx.discord.interactions.InteractionControllerImpl;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -19,7 +18,6 @@ import static com.earth2me.essentials.I18n.tlLiteral;
 
 public class EssentialsDiscord extends JavaPlugin implements IEssentialsModule {
     private transient IEssentials ess;
-    private transient MetricsWrapper metrics = null;
 
     private JDADiscordService jda;
     private DiscordSettings settings;
@@ -51,10 +49,6 @@ public class EssentialsDiscord extends JavaPlugin implements IEssentialsModule {
 
         settings = new DiscordSettings(this);
         ess.addReloadListener(settings);
-
-        if (metrics == null) {
-            metrics = new MetricsWrapper(this, 9824, false);
-        }
 
         if (jda == null) {
             jda = new JDADiscordService(this);

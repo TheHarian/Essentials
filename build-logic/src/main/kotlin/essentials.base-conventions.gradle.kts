@@ -75,11 +75,6 @@ afterEvaluate {
             disableAutoTargetJvm()
         }
     }
-    if (baseExtension.injectBstats.get()) {
-        dependencies {
-            implementation("org.bstats:bstats-bukkit:2.2.1")
-        }
-    }
 }
 
 tasks {

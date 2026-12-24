@@ -132,9 +132,6 @@ heal-cooldown: 60
 # Should potion effects be removed when healing a player?
 remove-effects-on-heal: true
 
-# The default radius when /near is used.
-near-radius: 200
-
 # What to prevent from /item and /give.
 # Example: item-spawn-blacklist: lava_bucket,tnt,end_crystal
 item-spawn-blacklist:
@@ -219,10 +216,6 @@ socialspy-commands:
   - w
   - whisper
 
-# Whether private and public messages from muted players should appear in SocialSpy.
-# If true, they will be differentiated from messages sent by normal players.
-socialspy-listen-muted-players: true
-
 # Whether SocialSpy should spy on private messages in addition to the commands from the list above.
 # If false, it will only monitor the commands from the list above.
 socialspy-messages: true
@@ -253,15 +246,6 @@ gamemode-change-preserve-flying: false
 # If the player doesn't have 'essentials.speed.bypass', their speed will be reset to the maximum values
 # specified in 'max-walk-speed' and 'max-fly-speed' below.
 world-change-speed-reset: true
-
-# These commands will be disabled when a player is muted.
-# Essentials already disables Essentials messaging commands by default.
-# It only cares about the root command, not args after that (it sees '/f chat' the same as '/f').
-# Remove the # from '*' to disable every command while muted.
-mute-commands:
-  #- '*'
-  - f
-  - kittycannon
 
 # If you do not wish to use a permission system, you can define a list of "player permissions" below.
 # This list has no effect if you are using a supported permissions system.
@@ -296,8 +280,6 @@ player-commands:
   - ignore
   - info
   - itemdb
-  - kit
-  - kits.tools
   - list
   - mail
   - mail.send
@@ -306,7 +288,6 @@ player-commands:
   - msg
   - msg.color
   - nick
-  - near
   - pay
   - ping
   - protect
@@ -330,7 +311,6 @@ player-commands:
   - signs.use.gamemode
   - signs.use.heal
   - signs.use.info
-  - signs.use.kit
   - signs.use.mail
   - signs.use.protection
   - signs.use.repair
@@ -357,26 +337,6 @@ player-commands:
 # If you wish to use Essentials' built-in permissions using the 'player-commands' section above, set this to false.
 use-bukkit-permissions: true
 
-# When this option is enabled, one-time use kits (i.e., delay < 0) will be
-# removed from '/kit list' when a player can no longer use them.
-skip-used-one-time-kits-from-kit-list: false
-
-# When enabled, armor from kits will automatically be equipped as long as the player's armor slots are empty.
-kit-auto-equip: false
-
-# Determines the functionality of the /createkit command.
-# If this is true, /createkit will give the user a link with the kit code.
-# If this is false, /createkit will add the kit to the 'kits.yml' config file directly.
-pastebin-createkit: false
-
-# Determines if /createkit will generate kits using NBT item serialization.
-# If this is true, /createkit will store items as NBT. Otherwise, it will use Essentials' human-readable item format.
-# By using NBT serialization, /createkit can store items with complex metadata such as shulker boxes and weapons with custom attributes.
-# WARNING: This option only works on 1.15.2+ Paper servers, and it will bypass any custom serializers from other plugins such as Magic.
-# WARNING: When creating kits via /createkit with this option enabled, you will not be able to downgrade your server with these kit items.
-# This option only affects /createkit - you can still create kits by hand in 'kits.yml' using Essentials' human-readable item format.
-use-nbt-serialization-in-createkit: false
-
 # To enable signs, remove the # symbol. To disable all signs, comment out or remove each sign.
 # See https://wiki.ess3.net/wiki/Sign_Tutorial for instructions on how to use these.
 # Essentials' colored sign support will be enabled when any sign type is enabled.
@@ -393,9 +353,7 @@ enabledSigns:
   #- gamemode
   #- heal
   #- info
-  #- kit
   #- mail
-  #- randomteleport
   #- warp
   #- anvil
   #- cartography
@@ -647,7 +605,7 @@ oversized-stacksize: 64
 # using the permission 'essentials.repair.enchanted'.
 repair-enchanted: true
 
-# Allow "unsafe" enchantments in kits and item spawning.
+# Allow "unsafe" enchantments in item spawning.
 # WARNING: Mixing and over-leveling some enchantments can cause issues with clients, servers, and plugins.
 unsafe-enchantments: false
 
@@ -670,14 +628,6 @@ max-fly-speed: 0.8
 
 # Set the maximum amount of mail that can be sent within a minute.
 mails-per-minute: 1000
-
-# Set the maximum duration, in seconds, that /mute can be applied for.
-# Set to -1 to disable the limit. Players with the 'essentials.mute.unlimited' permission can bypass this restriction.
-max-mute-time: -1
-
-# Set the maximum duration, in seconds, that /tempban can be applied for.
-# Set to -1 to disable the limit. Players with the 'essentials.tempban.unlimited' permission can bypass this restriction.
-max-tempban-time: -1
 
 # Changes the default /reply functionality. This can be changed on a per-player basis using /rtoggle.
 # If true, /r goes to the person you messaged last, otherwise the first person that messaged you.
@@ -859,8 +809,6 @@ starting-balance: 0
 command-costs:
   # To make /example cost $1000 PER USE:
   #example: 1000
-  # To make '/kit tools' cost $1500 PER USE:
-  #kit-tools: 1500
 
 # Set this to a currency symbol you want to use.
 # Remember, if you want to use special characters in this document, such as accented letters,
@@ -1327,12 +1275,6 @@ newbies:
   # Different spawn names can be set using '/setspawn <group>'.
   spawnpoint: newbies
 
-  # Should players receive items on their first join?
-  # This kit will be given regardless of cost and permissions and won't trigger any kit delay (cooldown).
-  # Set to '' to disable.
-  #kit: ''
-  kit: tools
-
 # What priority should Essentials use for handling respawns?
 # Set this to 'none' if you want vanilla respawning behavior.
 # Set this to 'lowest' if you want world plugins to handle the respawning.
@@ -1357,17 +1299,6 @@ respawn-at-home-bed: true
 # When players die, should Essentials respect their respawn anchors?
 respawn-at-anchor: false
 
-# If configured, players will spawn at a random location instead of their spawnpoint.
-# This will override the newbies spawnpoint set above.
-#
-# The location must first be set using the /settpr command or in 'tpr.yml'.
-# After a tpr location is created, set the world name (or the name defined in 'tpr.yml') below.
-random-spawn-location: "none"
-
-# If configured, players will respawn at the random respawn location when they die.
-# See 'random-spawn-location' above for additional location information.
-random-respawn-location: "none"
-
 # Teleport all joining players to their spawnpoint.
 spawn-on-join: false
 # The following value of 'guests' states that all players in the 'guests' group will be teleported to spawn when joining.
@@ -1376,5 +1307,14 @@ spawn-on-join: false
 #spawn-on-join:
 #  - guests
 #  - admin
+
+set-gamemode-on-join:
+  enabled: false
+  gamemode: 0
+set-fly-on-join:
+  enabled: false
+  fly: false
+set-max-health-on-join: false
+set-max-food-level-on-join: false
 
 # End of file <-- No seriously, you're done with configuration.

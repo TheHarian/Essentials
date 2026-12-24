@@ -4,7 +4,6 @@ plugins {
 
 essentials {
     injectBukkitApi.set(false)
-    injectBstats.set(false)
 }
 
 dependencies {

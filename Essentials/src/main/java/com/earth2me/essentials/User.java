@@ -20,7 +20,6 @@ import net.ess3.api.MaxMoneyException;
 import net.ess3.api.TranslatableException;
 import net.ess3.api.events.AfkStatusChangeEvent;
 import net.ess3.api.events.JailStatusChangeEvent;
-import net.ess3.api.events.MuteStatusChangeEvent;
 import net.ess3.api.events.UserBalanceUpdateEvent;
 import net.ess3.provider.PlayerLocaleProvider;
 import net.essentialsx.api.v2.events.PreTransactionEvent;
@@ -803,42 +802,6 @@ public class User extends UserData implements Comparable<User>, IMessageRecipien
             }
         }
         return false;
-    }
-
-    //Returns true if status expired during this check
-    @SuppressWarnings("UnusedReturnValue")
-    public boolean checkMuteTimeout(final long currentTime) {
-        if (getMuteTimeout() > 0 && getMuteTimeout() < currentTime && isMuted()) {
-            final MuteStatusChangeEvent event = new MuteStatusChangeEvent(this, null, false, getMuteTimeout(), getMuteReason());
-            ess.getServer().getPluginManager().callEvent(event);
-
-            if (!event.isCancelled()) {
-                setMuteTimeout(0);
-                sendTl("canTalkAgain");
-                setMuted(false);
-                setMuteReason(null);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // Notifies this (muted) user that they have been silenced, including the reason and remaining time if applicable.
-    public void notifyMuted() {
-        final String dateDiff = getMuteTimeout() > 0 ? DateUtil.formatDateDiff(getMuteTimeout()) : null;
-        if (dateDiff == null) {
-            if (hasMuteReason()) {
-                sendTl("voiceSilencedReason", getMuteReason());
-            } else {
-                sendTl("voiceSilenced");
-            }
-        } else {
-            if (hasMuteReason()) {
-                sendTl("voiceSilencedReasonTime", dateDiff, getMuteReason());
-            } else {
-                sendTl("voiceSilencedTime", dateDiff);
-            }
-        }
     }
 
     @Override
