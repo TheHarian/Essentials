@@ -123,14 +123,6 @@ public class Commandseen extends EssentialsCommand {
         if (user.isJailed()) {
             sender.sendTl("whoisJail", user.getJailTimeout() > 0 ? user.getFormattedJailTime() : CommonPlaceholders.trueFalse(sender, true));
         }
-        if (user.isMuted()) {
-            final long muteTimeout = user.getMuteTimeout();
-            if (!user.hasMuteReason()) {
-                sender.sendTl("whoisMuted", muteTimeout > 0 ? DateUtil.formatDateDiff(muteTimeout) : CommonPlaceholders.trueFalse(sender, true));
-            } else {
-                sender.sendTl("whoisMutedReason", muteTimeout > 0 ? DateUtil.formatDateDiff(muteTimeout) : CommonPlaceholders.trueFalse(sender, true), user.getMuteReason());
-            }
-        }
         final String location = user.getGeoLocation();
         if (location != null && (!sender.isPlayer() || ess.getUser(sender.getPlayer()).isAuthorized("essentials.geoip.show"))) {
             sender.sendTl("whoisGeoLocation", location);
@@ -171,15 +163,6 @@ public class Commandseen extends EssentialsCommand {
                     expireString = DateUtil.formatDateDiff(expiry.getTime());
                 }
                 sender.sendTl("whoisTempBanned", expireString);
-            }
-        }
-
-        if (user.isMuted()) {
-            final long muteTimeout = user.getMuteTimeout();
-            if (!user.hasMuteReason()) {
-                sender.sendTl("whoisMuted", muteTimeout > 0 ? DateUtil.formatDateDiff(muteTimeout) : CommonPlaceholders.trueFalse(sender, true));
-            } else {
-                sender.sendTl("whoisMutedReason", muteTimeout > 0 ? DateUtil.formatDateDiff(muteTimeout) : CommonPlaceholders.trueFalse(sender, true), user.getMuteReason());
             }
         }
 

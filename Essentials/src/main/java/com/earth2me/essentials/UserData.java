@@ -480,41 +480,6 @@ public abstract class UserData extends PlayerExtension implements IConf {
         config.save();
     }
 
-    public boolean getMuted() {
-        return holder.muted();
-    }
-
-    public boolean isMuted() {
-        return getMuted();
-    }
-
-    public void setMuted(final boolean set) {
-        holder.muted(set);
-        config.save();
-    }
-
-    public String getMuteReason() {
-        return holder.muteReason();
-    }
-
-    public void setMuteReason(final String reason) {
-        holder.muteReason(reason);
-        config.save();
-    }
-
-    public boolean hasMuteReason() {
-        return holder.muteReason() != null;
-    }
-
-    public long getMuteTimeout() {
-        return holder.timestamps().mute();
-    }
-
-    public void setMuteTimeout(final long time) {
-        holder.timestamps().mute(time);
-        config.save();
-    }
-
     public boolean isJailed() {
         return holder.jailed();
     }
@@ -636,20 +601,6 @@ public abstract class UserData extends PlayerExtension implements IConf {
         final boolean ret = !arePowerToolsEnabled();
         setPowerToolsEnabled(ret);
         return ret;
-    }
-
-    public long getKitTimestamp(String name) {
-        name = name.replace('.', '_').replace('/', '_').toLowerCase(Locale.ENGLISH);
-        if (holder.timestamps().kits() != null && holder.timestamps().kits().containsKey(name)) {
-            return holder.timestamps().kits().get(name);
-        }
-        return 0L;
-    }
-
-    public void setKitTimestamp(String name, final long time) {
-        name = name.replace('.', '_').replace('/', '_').toLowerCase(Locale.ENGLISH);
-        holder.timestamps().kits().put(name, time);
-        config.save();
     }
 
     public List<CommandCooldown> getCooldownsList() {

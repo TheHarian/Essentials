@@ -6,7 +6,6 @@ import com.earth2me.essentials.textreader.IText;
 import net.essentialsx.api.v2.ChatType;
 import org.bukkit.Material;
 import org.bukkit.event.EventPriority;
-import org.spongepowered.configurate.CommentedConfigurationNode;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -27,8 +26,6 @@ public interface ISettings extends IConf {
 
     boolean getAnnounceNewPlayers();
 
-    String getNewPlayerKit();
-
     String getBackupCommand();
 
     long getBackupInterval();
@@ -42,8 +39,6 @@ public interface ISettings extends IConf {
     String getWorldAlias(String world);
 
     int getChatRadius();
-
-    int getNearRadius();
 
     char getChatShout();
 
@@ -73,18 +68,9 @@ public interface ISettings extends IConf {
 
     Set<String> getSocialSpyCommands();
 
-    boolean getSocialSpyListenMutedPlayers();
-
     boolean isSocialSpyMessages();
 
     boolean isSocialSpyDisplayNames();
-
-    Set<String> getMuteCommands();
-
-    @Deprecated
-    CommentedConfigurationNode getKitSection();
-
-    boolean isSkippingUsedOneTimeKitsFromKitList();
 
     String getLocale();
 
@@ -114,11 +100,19 @@ public interface ISettings extends IConf {
 
     boolean getRespawnAtHome();
 
-    String getRandomSpawnLocation();
-
-    String getRandomRespawnLocation();
-
     boolean isRespawnAtAnchor();
+
+    boolean isSetMaxHealthOnJoin();
+
+    boolean isSetMaxFoodLevelOnJoin();
+
+    boolean isSetGamemodeOnJoin();
+
+    int gamemodeOnJoin();
+
+    boolean isSetFlyOnJoin();
+
+    boolean flyOnJoin();
 
     Set getMultipleHomes();
 
@@ -293,10 +287,6 @@ public interface ISettings extends IConf {
 
     void setEssentialsChatActive(boolean b);
 
-    long getMaxMute();
-
-    long getMaxTempban();
-
     Map<String, Object> getListGroupConfig();
 
     int getMaxNickLength();
@@ -376,12 +366,6 @@ public interface ISettings extends IConf {
     NumberFormat getCurrencyFormat();
 
     List<EssentialsSign> getUnprotectedSignNames();
-
-    boolean isKitAutoEquip();
-
-    boolean isPastebinCreateKit();
-
-    boolean isUseBetterKits();
 
     boolean isAllowBulkBuySell();
 

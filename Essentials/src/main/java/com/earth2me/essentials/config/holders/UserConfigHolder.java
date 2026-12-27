@@ -181,26 +181,6 @@ public class UserConfigHolder {
         this.flymode = value;
     }
 
-    private boolean muted = false;
-
-    public boolean muted() {
-        return this.muted;
-    }
-
-    public void muted(final boolean value) {
-        this.muted = value;
-    }
-
-    private @Nullable String muteReason;
-
-    public String muteReason() {
-        return this.muteReason;
-    }
-
-    public void muteReason(final String value) {
-        this.muteReason = value;
-    }
-
     private boolean jailed = false;
 
     public boolean jailed() {
@@ -394,16 +374,6 @@ public class UserConfigHolder {
             this.lastheal = value;
         }
 
-        private long mute = 0L;
-
-        public long mute() {
-            return this.mute;
-        }
-
-        public void mute(final long value) {
-            this.mute = value;
-        }
-
         private long jail = 0L;
 
         public long jail() {
@@ -442,20 +412,6 @@ public class UserConfigHolder {
 
         public void login(final long value) {
             this.login = value;
-        }
-
-        @DeleteOnEmpty
-        private @MonotonicNonNull Map<String, Long> kits;
-
-        public Map<String, Long> kits() {
-            if (this.kits == null) {
-                this.kits = new HashMap<>();
-            }
-            return this.kits;
-        }
-
-        public void kits(final Map<String, Long> value) {
-            this.kits = value;
         }
 
         @DeleteOnEmpty

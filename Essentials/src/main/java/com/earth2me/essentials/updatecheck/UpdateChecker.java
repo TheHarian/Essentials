@@ -208,7 +208,7 @@ public final class UpdateChecker {
 
     public ComponentHolder[] getVersionMessages(final boolean sendLatestMessage, final boolean verboseErrors, final CommandSource source) {
         if (!ess.getSettings().isUpdateCheckEnabled()) {
-            return new ComponentHolder[] {source.tlComponent("versionCheckDisabled")};
+            return null;
         }
 
         if (this.isDevBuild()) {

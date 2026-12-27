@@ -77,7 +77,6 @@ public class Settings implements net.ess3.api.ISettings {
     private final transient Map<String, Command> disabledBukkitCommands = new HashMap<>();
     private Map<String, BigDecimal> commandCosts;
     private Set<String> socialSpyCommands = new HashSet<>();
-    private Set<String> muteCommands = new HashSet<>();
     private Set<String> preventedSpawns = Collections.emptySet();
     private String nicknamePrefix = "~";
     private String operatorColor = null;
@@ -175,18 +174,38 @@ public class Settings implements net.ess3.api.ISettings {
     }
 
     @Override
-    public String getRandomSpawnLocation() {
-        return config.getString("random-spawn-location", "none");
-    }
-
-    @Override
-    public String getRandomRespawnLocation() {
-        return config.getString("random-respawn-location", "none");
-    }
-
-    @Override
     public boolean isRespawnAtAnchor() {
         return config.getBoolean("respawn-at-anchor", false);
+    }
+
+    @Override
+    public boolean isSetMaxHealthOnJoin() {
+        return config.getBoolean("set-max-health-on-join", false);
+    }
+
+    @Override
+    public boolean isSetMaxFoodLevelOnJoin() {
+        return config.getBoolean("set-max-food-level-on-join", false);
+    }
+
+    @Override
+    public boolean isSetGamemodeOnJoin() {
+        return config.getBoolean("set-gamemode-on-join.enabled", false);
+    }
+
+    @Override
+    public int gamemodeOnJoin() {
+        return config.getInt("set-gamemode-on-join.gamemode", 0);
+    }
+
+    @Override
+    public boolean isSetFlyOnJoin() {
+        return config.getBoolean("set-fly-on-join.enabled", false);
+    }
+
+    @Override
+    public boolean flyOnJoin() {
+        return config.getBoolean("set-fly-on-join.fly", false);
     }
 
     @Override
@@ -230,11 +249,6 @@ public class Settings implements net.ess3.api.ISettings {
     @Override
     public int getChatRadius() {
         return chatRadius;
-    }
-
-    @Override
-    public int getNearRadius() {
-        return config.getInt("near-radius", 200);
     }
 
     private char _getChatShout() {
@@ -481,11 +495,6 @@ public class Settings implements net.ess3.api.ISettings {
     }
 
     @Override
-    public boolean getSocialSpyListenMutedPlayers() {
-        return config.getBoolean("socialspy-listen-muted-players", true);
-    }
-
-    @Override
     public boolean isSocialSpyMessages() {
         return config.getBoolean("socialspy-messages", true);
     }
@@ -493,22 +502,6 @@ public class Settings implements net.ess3.api.ISettings {
     @Override
     public boolean isSocialSpyDisplayNames() {
         return config.getBoolean("socialspy-uses-displaynames", true);
-    }
-
-    private Set<String> _getMuteCommands() {
-        final Set<String> muteCommands = new HashSet<>();
-        if (config.isList("mute-commands")) {
-            for (final String s : config.getList("mute-commands", String.class)) {
-                muteCommands.add(s.toLowerCase(Locale.ENGLISH));
-            }
-        }
-
-        return muteCommands;
-    }
-
-    @Override
-    public Set<String> getMuteCommands() {
-        return muteCommands;
     }
 
     private String _getNicknamePrefix() {
@@ -537,16 +530,6 @@ public class Settings implements net.ess3.api.ISettings {
     @Override
     public double getHealCooldown() {
         return config.getDouble("heal-cooldown", 0);
-    }
-
-    @Override
-    public CommentedConfigurationNode getKitSection() {
-        return config.getSection("kits");
-    }
-
-    @Override
-    public boolean isSkippingUsedOneTimeKitsFromKitList() {
-        return config.getBoolean("skip-used-one-time-kits-from-kit-list", false);
     }
 
     @Override
@@ -777,11 +760,6 @@ public class Settings implements net.ess3.api.ISettings {
     }
 
     @Override
-    public String getNewPlayerKit() {
-        return config.getString("newbies.kit", "");
-    }
-
-    @Override
     public String getNewbieSpawn() {
         return config.getString("newbies.spawnpoint", "default");
     }
@@ -932,7 +910,6 @@ public class Settings implements net.ess3.api.ISettings {
         isCustomQuitMessage = !customQuitMessage.equals("none");
         customNewUsernameMessage = _getCustomNewUsernameMessage();
         isCustomNewUsernameMessage = !customNewUsernameMessage.equals("none");
-        muteCommands = _getMuteCommands();
         preventedSpawns = _getPreventedSpawns();
         spawnOnJoinGroups = _getSpawnOnJoinGroups();
         commandCooldowns = _getCommandCooldowns();
@@ -1594,16 +1571,6 @@ public class Settings implements net.ess3.api.ISettings {
     }
 
     @Override
-    public long getMaxMute() {
-        return config.getLong("max-mute-time", -1);
-    }
-
-    @Override
-    public long getMaxTempban() {
-        return config.getLong("max-tempban-time", -1);
-    }
-
-    @Override
     public int getMaxNickLength() {
         return config.getInt("max-nick-length", 30);
     }
@@ -1936,21 +1903,6 @@ public class Settings implements net.ess3.api.ISettings {
             }
         }
         return newSigns;
-    }
-
-    @Override
-    public boolean isKitAutoEquip() {
-        return config.getBoolean("kit-auto-equip", false);
-    }
-
-    @Override
-    public boolean isPastebinCreateKit() {
-        return config.getBoolean("pastebin-createkit", false);
-    }
-
-    @Override
-    public boolean isUseBetterKits() {
-        return config.getBoolean("use-nbt-serialization-in-createkit", false);
     }
 
     @Override
